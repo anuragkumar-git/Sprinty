@@ -270,8 +270,18 @@ export default function App() {
 
   function beginSprint() {
     let pool = subjectQuestions.filter((q) => q.enabled !== false);
-    if (topicId) pool = pool.filter((q) => q.topicId === topicId);
-    const selected = buildQuestionQueue(pool, setup);
+    if (topicId) {
+      pool = pool.filter((q) => q.topicId === topicId);
+    }
+
+    // Resolve Max / All available
+    const sprintSetup = {
+      ...setup,
+      count: setup.count === "max" ? pool.length : Number(setup.count),
+    };
+
+    const selected = buildQuestionQueue(pool, sprintSetup);
+
     if (!selected.length) {
       setNotice("No enabled questions match this sprint configuration.");
       return;
@@ -668,12 +678,19 @@ export default function App() {
                   <select
                     value={setup.count}
                     onChange={(e) =>
-                      setSetup({ ...setup, count: Number(e.target.value) })
+                      setSetup({
+                        ...setup,
+                        count:
+                          e.target.value === "max"
+                            ? "max"
+                            : Number(e.target.value),
+                      })
                     }
                   >
-                    {[5, 10, 15, 20, 30, 50].map((n) => (
+                    {[5, 10, 15, 20, 30, 50, 100].map((n) => (
                       <option key={n}>{n}</option>
                     ))}
+                    <option value="max">Max / All available</option>
                   </select>
                 </label>
                 <label>

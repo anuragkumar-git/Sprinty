@@ -175,7 +175,7 @@ for (let n = 2; n <= 16; n++) {
   ["What is $1/3$ as a percentage?", 33.33],
   ["What is $2/3$ as a percentage?", 66.66],
   ["What is $4/3$ as a percentage?", 133.33],
-  ["What is $5/3$ as a percentage?", 1.66],
+  ["What is $5/3$ as a percentage?", 166.66],
   ["What is $1/4$ as a percentage?", 25],
   ["What is $3/4$ as a percentage?", 75],
   ["What is $5/4$ as a percentage?", 125],
