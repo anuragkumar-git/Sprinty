@@ -1,4 +1,4 @@
- import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
@@ -728,7 +728,9 @@ export default function App() {
             )}
           </div>
           <QuestionList
-            questions={subjectQuestions}
+            questions={subjectQuestions.filter(
+              (q) => !topicId || q.topicId === topicId,
+            )}
             topics={topics}
             onEdit={(q) => {
               setEditing(q);
@@ -861,6 +863,8 @@ export default function App() {
                 className="answer-form"
               >
                 <input
+                  type={current.type === "numeric" ? "number" : "text"}
+                  step={current.type === "numeric" ? "any" : undefined} // Allows decimals/negatives if needed
                   ref={inputRef}
                   value={answer}
                   disabled={!!feedback}
@@ -1000,7 +1004,7 @@ export default function App() {
             Back to subject
           </button>{" "}
           <button className="secondary" onClick={beginSprint}>
-            Start another sprint
+            Retart sprint
           </button>
         </section>
       )}
@@ -1009,7 +1013,9 @@ export default function App() {
         <section className="page">
           <p className="eyebrow">PERFORMANCE HISTORY</p>
           <h1>Subject performance</h1>
-          <p className="muted">Sprint history is kept separately for each subject.</p>
+          <p className="muted">
+            Sprint history is kept separately for each subject.
+          </p>
           <div className="subject-grid">
             {subjects.map((s) => {
               const a = attempts.filter((x) => x.subjectId === s.id);
