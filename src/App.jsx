@@ -62,6 +62,30 @@ export default function App() {
     difficulty: "all",
     order: "random",
   });
+  // User preferences
+  const [preferences, setPreferences] = useState(() => {
+    try {
+      const saved = JSON.parse(
+        localStorage.getItem("sprinty-preferences") || "{}",
+      );
+
+      return {
+        autoAdvance: saved.autoAdvance ?? true,
+        autoAdvanceDelay: Math.min(
+          5,
+          Math.max(1, Number(saved.autoAdvanceDelay) || 3),
+        ),
+      };
+    } catch {
+      return {
+        autoAdvance: false,
+        autoAdvanceDelay: 3,
+      };
+    }
+  });
+
+  const [countdown, setCountdown] = useState(null);
+  const autoAdvanceTimerRef = useRef(null);
   const [queue, setQueue] = useState([]);
   const [index, setIndex] = useState(0);
   const [answer, setAnswer] = useState("");
@@ -97,6 +121,11 @@ export default function App() {
       setNotice("Could not initialize local database: " + error.message);
     });
   }, []);
+
+  // Save preferences locally
+  useEffect(() => {
+    localStorage.setItem("sprinty-preferences", JSON.stringify(preferences));
+  }, [preferences]);
 
   useEffect(() => {
     if (notice) {
@@ -360,6 +389,51 @@ export default function App() {
       await refresh();
     }
   }
+  // Auto-advance countdown
+  useEffect(() => {
+    // Clear any previous timer
+    if (autoAdvanceTimerRef.current) {
+      clearInterval(autoAdvanceTimerRef.current);
+      autoAdvanceTimerRef.current = null;
+    }
+
+    // Only run after feedback is displayed
+    if (view !== "sprint" || !feedback || !preferences.autoAdvance) {
+      setCountdown(null);
+      return;
+    }
+
+    let remaining = preferences.autoAdvanceDelay;
+
+    setCountdown(remaining);
+
+    autoAdvanceTimerRef.current = setInterval(() => {
+      remaining -= 1;
+
+      setCountdown(remaining);
+
+      if (remaining <= 0) {
+        clearInterval(autoAdvanceTimerRef.current);
+        autoAdvanceTimerRef.current = null;
+
+        setCountdown(null);
+        advance();
+      }
+    }, 1000);
+
+    return () => {
+      if (autoAdvanceTimerRef.current) {
+        clearInterval(autoAdvanceTimerRef.current);
+        autoAdvanceTimerRef.current = null;
+      }
+    };
+  }, [
+    view,
+    index,
+    feedback,
+    preferences.autoAdvance,
+    preferences.autoAdvanceDelay,
+  ]);
 
   async function exportBackup() {
     const data = {};
@@ -512,6 +586,7 @@ export default function App() {
           <button onClick={() => setView("manager")}>Question Manager</button>
           <button onClick={() => setView("analytics")}>History</button>
           <button onClick={() => setView("backup")}>Data & Backup</button>
+          <button onClick={() => setView("settings")}>Settings</button>
         </nav>
       </header>
       {notice && (
@@ -658,7 +733,7 @@ export default function App() {
                   <h2>Start a sprint</h2>
                   <p className="muted">
                     Configure a practice round for{" "}
-                    {topicId ? selectedTopic?.name : "all topics"}.
+                    <strong>{topicId ? selectedTopic?.name : "all topics"}</strong>.
                   </p>
                 </div>
                 <span className="count-pill">
@@ -912,10 +987,19 @@ export default function App() {
             )}
             {feedback && (
               <>
-                <button className="primary " onClick={advance}>
-                  {index + 1 === queue.length
-                    ? "Finish sprint"
-                    : "Next question →"}
+                <button
+                  className="primary next-question-button"
+                  onClick={advance}
+                >
+                  <span>
+                    {index + 1 === queue.length
+                      ? "Finish sprint"
+                      : "Next question →"}
+                  </span>
+
+                  {preferences.autoAdvance && countdown !== null && (
+                    <span className="countdown-badge">{countdown}s</span>
+                  )}
                 </button>
                 <div
                   className={`feedback ${feedback.correct ? "correct" : "incorrect"}`}
@@ -1141,6 +1225,71 @@ export default function App() {
           <div className="warning">
             Restoring a JSON backup replaces all current local Sprinty data.
             Export a backup first if you need to preserve it.
+          </div>
+        </section>
+      )}
+
+      {view === "settings" && (
+        <section className="page settings-page">
+          <p className="eyebrow">PREFERENCES</p>
+          <h1>Settings</h1>
+
+          <p className="muted">Customize your Sprinty practice experience.</p>
+
+          <div className="panel settings-card">
+            <div className="setting-row">
+              <div className="setting-info">
+                <h3>Auto-Advance</h3>
+                <p>
+                  Automatically move to the next question after displaying
+                  answer feedback.
+                </p>
+              </div>
+
+              <label className="switch">
+                <input
+                  type="checkbox"
+                  checked={preferences.autoAdvance}
+                  onChange={(e) =>
+                    setPreferences((prev) => ({
+                      ...prev,
+                      autoAdvance: e.target.checked,
+                    }))
+                  }
+                />
+                <span className="switch-slider"></span>
+              </label>
+            </div>
+
+            <div className="setting-row">
+              <div className="setting-info">
+                <h3>Countdown duration</h3>
+                <p>
+                  Time to review your answer before automatically advancing.
+                </p>
+              </div>
+
+              <select
+                value={preferences.autoAdvanceDelay}
+                disabled={!preferences.autoAdvance}
+                onChange={(e) =>
+                  setPreferences((prev) => ({
+                    ...prev,
+                    autoAdvanceDelay: Number(e.target.value),
+                  }))
+                }
+              >
+                {[1, 2, 3, 4, 5].map((seconds) => (
+                  <option key={seconds} value={seconds}>
+                    {seconds} seconds
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <p className="settings-hint">
+              You can always manually click Next Question to skip the countdown.
+            </p>
           </div>
         </section>
       )}

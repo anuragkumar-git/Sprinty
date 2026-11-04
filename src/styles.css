@@ -889,3 +889,593 @@ button:disabled {
 textarea::placeholder {
   white-space: pre-line;
 }
+
+/* =====================================
+   GLOBAL BUTTON & CONTROL IMPROVEMENTS
+===================================== */
+
+button {
+  font-family: inherit;
+  line-height: 1.35;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.primary,
+.secondary,
+.danger-button {
+  min-height: 44px;
+  padding: 11px 18px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 750;
+  transition:
+    background 0.15s ease,
+    transform 0.15s ease;
+}
+
+.primary:active,
+.secondary:active,
+.danger-button:active {
+  transform: scale(0.98);
+}
+
+.primary:focus-visible,
+.secondary:focus-visible,
+button:focus-visible {
+  outline: 3px solid rgb(33 134 83 / 25%);
+  outline-offset: 2px;
+}
+
+.item-actions button,
+.topic-actions button {
+  min-height: 36px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+}
+
+.icon-button {
+  min-width: 40px;
+  min-height: 40px;
+  display: grid;
+  place-items: center;
+}
+
+.back-link {
+  min-height: 40px;
+  padding: 9px 12px;
+  margin: 0 0 8px -10px;
+}
+
+.file-button {
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  padding: 11px 16px;
+}
+
+.subject-card,
+.topic-card,
+.option {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Consistent spacing between action buttons */
+.management-actions,
+.item-actions,
+.topic-actions,
+.modal-actions {
+  align-items: center;
+  gap: 9px;
+}
+
+.modal-actions {
+  margin-top: 12px;
+}
+
+.manager-head > button,
+.section-head > button {
+  flex-shrink: 0;
+}
+
+/* Prevent button text from overflowing */
+button {
+  overflow-wrap: anywhere;
+}
+
+/* =====================================
+   SETTINGS
+===================================== */
+
+.settings-page {
+  max-width: 760px;
+  margin: auto;
+}
+
+.settings-card {
+  margin-top: 25px;
+  padding: 24px;
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 18px 0;
+}
+
+.setting-row + .setting-row {
+  border-top: 1px solid #edf0ec;
+}
+
+.setting-info {
+  min-width: 0;
+}
+
+.setting-info h3 {
+  margin: 0;
+  font-size: 15px;
+  color: #26372c;
+}
+
+.setting-info p {
+  margin: 6px 0 0;
+  color: #748078;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.setting-row select {
+  min-width: 145px;
+  padding: 11px 12px;
+  border: 1px solid #dce4dc;
+  border-radius: 9px;
+  background: white;
+}
+
+.setting-row select:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.settings-hint {
+  border-top: 1px solid #edf0ec;
+  padding-top: 14px;
+  margin: 8px 0 0;
+  color: #829087;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* Toggle switch */
+
+.switch {
+  position: relative;
+  display: inline-flex;
+  width: 52px;
+  height: 30px;
+  flex-shrink: 0;
+}
+
+.switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.switch-slider {
+  position: absolute;
+  inset: 0;
+  border-radius: 50px;
+  background: #d7dfd7;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.switch-slider::before {
+  content: "";
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  left: 4px;
+  top: 4px;
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 1px 4px #0002;
+  transition: 0.2s;
+}
+
+.switch input:checked + .switch-slider {
+  background: #16764b;
+}
+
+.switch input:checked + .switch-slider::before {
+  transform: translateX(22px);
+}
+
+.switch input:focus-visible + .switch-slider {
+  outline: 3px solid rgb(33 134 83 / 25%);
+  outline-offset: 3px;
+}
+
+/* Countdown badge */
+
+.next-question-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-width: 190px;
+  margin: 14px 0 0;
+}
+
+.countdown-badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 6px;
+  border-radius: 50px;
+  background: rgb(255 255 255 / 20%);
+  color: white;
+  font-size: 12px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+/* =====================================
+   MOBILE RESPONSIVE IMPROVEMENTS
+===================================== */
+
+@media (max-width: 800px) {
+
+  .app-shell {
+    width: calc(100% - 28px);
+  }
+
+  .topbar {
+    gap: 12px;
+    align-items: stretch;
+  }
+
+  .topbar nav {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    gap: 5px;
+    width: 100%;
+    padding: 4px 0 10px;
+    scrollbar-width: thin;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .topbar nav button {
+    flex: 0 0 auto;
+    min-height: 42px;
+    padding: 10px 13px;
+    white-space: nowrap;
+    font-size: 12px;
+  }
+
+  .page {
+    padding: 30px 0;
+  }
+
+  .management-actions {
+    flex-wrap: wrap;
+  }
+
+  .question-item {
+    align-items: flex-start;
+  }
+
+  .question-panel {
+    padding: 24px 18px;
+  }
+
+  .attempt-review-row {
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (max-width: 560px) {
+
+  /* Overall layout */
+
+  .app-shell {
+    width: calc(100% - 24px);
+    padding-top: 10px;
+    padding-bottom: 35px;
+  }
+
+  .page {
+    padding: 24px 0;
+  }
+
+  .page h1 {
+    font-size: clamp(27px, 8vw, 36px);
+    letter-spacing: -1px;
+    line-height: 1.2;
+  }
+
+  .muted {
+    font-size: 13px;
+  }
+
+  /* Navigation */
+
+  .topbar {
+    padding-bottom: 14px;
+  }
+
+  .brand {
+    padding: 4px 0;
+  }
+
+  .topbar nav {
+    margin: 0;
+    gap: 4px;
+  }
+
+  .topbar nav button {
+    min-height: 42px;
+    padding: 9px 12px;
+  }
+
+  /* Cards */
+
+  .subject-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .subject-card {
+    min-height: 160px;
+    padding: 18px;
+  }
+
+  .topic-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+
+  .topic-card {
+    min-width: 0;
+    padding: 12px;
+  }
+
+  .topic-select {
+    padding: 13px 12px 8px;
+  }
+
+  .topic-actions {
+    padding: 0 9px 10px;
+    gap: 5px;
+  }
+
+  .topic-actions button {
+    flex: 1;
+    min-height: 36px;
+    padding: 7px 5px;
+  }
+
+  /* Sprint configuration */
+
+  .setup-panel {
+    padding: 17px;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    margin: 18px 0;
+  }
+
+  .form-grid select {
+    min-height: 44px;
+  }
+
+  .setup-panel > .primary,
+  .manager-head > .primary {
+    width: 100%;
+  }
+
+  /* Question manager */
+
+  .toolbar {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .toolbar input,
+  .toolbar select {
+    min-height: 44px;
+  }
+
+  .toolbar > button {
+    width: 100%;
+  }
+
+  .question-item {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 16px 13px;
+    gap: 13px;
+  }
+
+  .item-actions {
+    display: flex;
+    width: 100%;
+    gap: 7px;
+  }
+
+  .item-actions button {
+    flex: 1;
+    min-height: 40px;
+    padding: 9px 6px;
+  }
+
+  /* Sprint screen */
+
+  .sprint-meta {
+    font-size: 9px;
+    letter-spacing: 0.5px;
+    gap: 10px;
+  }
+
+  .question-panel {
+    margin-top: 17px;
+    padding: 20px 14px;
+    border-radius: 14px;
+  }
+
+  .question-content {
+    font-size: clamp(21px, 6vw, 28px);
+    line-height: 1.5;
+    margin: 22px 0;
+    overflow-wrap: anywhere;
+  }
+
+  .options {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    margin-top: 20px;
+  }
+
+  .option {
+    min-height: 54px;
+    padding: 13px;
+    gap: 11px;
+    font-size: 14px;
+  }
+
+  .answer-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 20px;
+  }
+
+  .answer-form input {
+    width: 100%;
+    min-height: 48px;
+    font-size: 16px;
+  }
+
+  .answer-form button,
+  .check-mcq,
+  .next-question-button {
+    width: 100%;
+    min-height: 48px;
+  }
+
+  .feedback {
+    margin-top: 16px;
+    padding: 14px;
+  }
+
+  /* Results */
+
+  .stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+
+  .stat {
+    padding: 13px;
+  }
+
+  .stat strong {
+    font-size: 20px;
+  }
+
+  .results-list,
+  .analytics-card,
+  .backup-panel {
+    padding: 15px;
+  }
+
+  .attempt-review-row {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .attempt-question,
+  .attempt-answer,
+  .attempt-note {
+    grid-column: 1 / -1;
+  }
+
+  /* Settings */
+
+  .settings-card {
+    padding: 15px;
+  }
+
+  .setting-row {
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .setting-row select {
+    min-width: 115px;
+    max-width: 130px;
+  }
+
+  /* Modals */
+
+  .modal-backdrop {
+    padding: 8px;
+    align-items: end;
+  }
+
+  .modal {
+    width: 100%;
+    max-height: 92dvh;
+    padding: 17px;
+    border-radius: 16px 16px 10px 10px;
+  }
+
+  .editor-form {
+    gap: 13px;
+  }
+
+  .editor-form input,
+  .editor-form select,
+  .editor-form textarea {
+    min-height: 44px;
+    font-size: 16px;
+  }
+
+  .modal-actions {
+    display: flex;
+    gap: 9px;
+  }
+
+  .modal-actions button {
+    flex: 1;
+    min-height: 44px;
+  }
+
+  /* Backup */
+
+  .backup-panel > button,
+  .backup-panel > .file-button {
+    width: 100%;
+  }
+
+  .file-button {
+    justify-content: center;
+  }
+
+  /* Touch usability */
+
+  button,
+  select,
+  input,
+  textarea {
+    touch-action: manipulation;
+  }
+}
