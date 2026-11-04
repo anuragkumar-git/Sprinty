@@ -911,47 +911,49 @@ export default function App() {
               </button>
             )}
             {feedback && (
-              <div
-                className={`feedback ${feedback.correct ? "correct" : "incorrect"}`}
-              >
-                <b>{feedback.correct ? "Correct" : "Incorrect"}</b>
-                <div className="feedback-answer">
-                  <span>Your answer:</span>
-                  <MathMarkdown
-                    content={answerAsMarkdown(
-                      current.type === "mcq"
-                        ? (current.options || []).find(
-                            (o) => o.id === feedback.yourAnswer,
-                          )?.content || ""
-                        : feedback.yourAnswer,
-                    )}
-                  />
-                  {!feedback.correct && (
-                    <>
-                      <span>Correct answer:</span>
-                      <MathMarkdown
-                        content={answerAsMarkdown(
-                          current.type === "mcq"
-                            ? (current.options || []).find(
-                                (o) => o.id === String(current.answer?.value),
-                              )?.content || ""
-                            : String(current.answer?.value ?? current.answer),
-                        )}
-                      />
-                    </>
-                  )}
-                </div>
-                {current.explanation && (
-                  <p>
-                    <MathMarkdown content={current.explanation} />
-                  </p>
-                )}
-                <button className="primary" onClick={advance}>
+              <>
+                <button className="primary " onClick={advance}>
                   {index + 1 === queue.length
                     ? "Finish sprint"
                     : "Next question →"}
                 </button>
-              </div>
+                <div
+                  className={`feedback ${feedback.correct ? "correct" : "incorrect"}`}
+                >
+                  <b>{feedback.correct ? "Correct" : "Incorrect"}</b>
+                  <div className="feedback-answer">
+                    <span>Your answer:</span>
+                    <MathMarkdown
+                      content={answerAsMarkdown(
+                        current.type === "mcq"
+                          ? (current.options || []).find(
+                              (o) => o.id === feedback.yourAnswer,
+                            )?.content || ""
+                          : feedback.yourAnswer,
+                      )}
+                    />
+                    {!feedback.correct && (
+                      <>
+                        <span>Correct answer:</span>
+                        <MathMarkdown
+                          content={answerAsMarkdown(
+                            current.type === "mcq"
+                              ? (current.options || []).find(
+                                  (o) => o.id === String(current.answer?.value),
+                                )?.content || ""
+                              : String(current.answer?.value ?? current.answer),
+                          )}
+                        />
+                      </>
+                    )}
+                  </div>
+                  {current.explanation && (
+                    <p>
+                      <MathMarkdown content={current.explanation} />
+                    </p>
+                  )}
+                </div>
+              </>
             )}
           </article>
         </section>
@@ -985,6 +987,12 @@ export default function App() {
               value={formatTime(performance.now() - startedAt)}
             />
           </div>
+          <button className="primary" onClick={() => setView("subject")}>
+            Back to subject
+          </button>{" "}
+          <button className="secondary" onClick={beginSprint}>
+            Retart sprint
+          </button>
           <div className="panel results-list">
             <h2>Attempt review</h2>
             {results.map((r, i) => (
