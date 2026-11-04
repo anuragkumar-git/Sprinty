@@ -95,6 +95,8 @@ export default function App() {
   const [questionStartedAt, setQuestionStartedAt] = useState(0);
   const inputRef = useRef(null);
   const questionPanelRef = useRef(null);
+  const sprintSetupRef = useRef(null);
+  const pageContentRef = useRef(null);
 
   async function refresh() {
     const [s, t, q, a, se] = await Promise.all([
@@ -135,22 +137,47 @@ export default function App() {
   }, [notice]);
 
   useEffect(() => {
-    window.scrollTo({ top: 0, left: 0, behavior: "auto" });
-    if (view === "sprint") {
-      requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      if (view === "sprint") {
         questionPanelRef.current?.scrollIntoView({
           block: "start",
-          behavior: "auto",
+          behavior: "smooth",
         });
+
         if (!feedback) {
           if (queue[index]?.type === "mcq") {
-            questionPanelRef.current?.querySelector(".option")?.focus();
+            questionPanelRef.current
+              ?.querySelector(".option")
+              ?.focus({ preventScroll: true });
           } else {
-            inputRef.current?.focus();
+            inputRef.current?.focus({ preventScroll: true });
           }
         }
-      });
-    }
+
+        return;
+      }
+
+      if (view === "subject") {
+        sprintSetupRef.current?.scrollIntoView({
+          block: "start",
+          behavior: "smooth",
+        });
+        return;
+      }
+
+      if (view !== "home") {
+        pageContentRef.current?.scrollIntoView({
+          block: "start",
+          behavior: "smooth",
+        });
+      } else {
+        window.scrollTo({
+          top: 0,
+          left: 0,
+          behavior: "smooth",
+        });
+      }
+    });
   }, [view, subjectId, topicId, index, feedback]);
 
   const activeSubject = subjects.find((s) => s.id === subjectId);
@@ -596,7 +623,7 @@ export default function App() {
       )}
 
       {view === "home" && (
-        <section className="page">
+        <section className="page" >
           <p className="eyebrow">DAILY PRACTICE</p>
           <h1>Choose your sprint.</h1>
           <p className="muted">
@@ -733,7 +760,10 @@ export default function App() {
                   <h2>Start a sprint</h2>
                   <p className="muted">
                     Configure a practice round for{" "}
-                    <strong>{topicId ? selectedTopic?.name : "all topics"}</strong>.
+                    <strong>
+                      {topicId ? selectedTopic?.name : "all topics"}
+                    </strong>
+                    .
                   </p>
                 </div>
                 <span className="count-pill">
@@ -1044,7 +1074,7 @@ export default function App() {
       )}
 
       {view === "results" && (
-        <section className="page">
+        <section className="page" ref={pageContentRef}>
           <p className="eyebrow">SPRINT COMPLETE</p>
           <h1>Round finished.</h1>
           <p className="muted">
@@ -1119,7 +1149,7 @@ export default function App() {
       )}
 
       {view === "analytics" && (
-        <section className="page">
+        <section className="page" ref={pageContentRef}>
           <p className="eyebrow">PERFORMANCE HISTORY</p>
           <h1>Subject performance</h1>
           <p className="muted">
@@ -1168,7 +1198,7 @@ export default function App() {
       )}
 
       {view === "backup" && (
-        <section className="page">
+        <section className="page" ref={pageContentRef}>
           <p className="eyebrow">LOCAL DATA</p>
           <h1>Data & Backup</h1>
           <p className="muted">
@@ -1230,7 +1260,7 @@ export default function App() {
       )}
 
       {view === "settings" && (
-        <section className="page settings-page">
+        <section className="page settings-page" ref={pageContentRef}>
           <p className="eyebrow">PREFERENCES</p>
           <h1>Settings</h1>
 

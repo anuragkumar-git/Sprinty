@@ -1129,7 +1129,6 @@ button {
 ===================================== */
 
 @media (max-width: 800px) {
-
   .app-shell {
     width: calc(100% - 28px);
   }
@@ -1181,7 +1180,6 @@ button {
 }
 
 @media (max-width: 560px) {
-
   /* Overall layout */
 
   .app-shell {
@@ -1477,5 +1475,18 @@ button {
   input,
   textarea {
     touch-action: manipulation;
+  }
+}
+
+/* Keep focused sections visible without sticking to the screen edge */
+#root section,
+#root .page {
+  scroll-margin-top: 20px;
+}
+
+@media (max-width: 600px) {
+  #root section,
+  #root .page {
+    scroll-margin-top: 12px;
   }
 }
