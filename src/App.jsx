@@ -91,6 +91,7 @@ export default function App() {
   const [answer, setAnswer] = useState("");
   const [feedback, setFeedback] = useState(null);
   const [results, setResults] = useState([]);
+  const [reviewFilter, setReviewFilter] = useState("all");
   const [startedAt, setStartedAt] = useState(0);
   const [questionStartedAt, setQuestionStartedAt] = useState(0);
   const inputRef = useRef(null);
@@ -587,6 +588,11 @@ export default function App() {
     );
 
   const current = queue[index];
+  const filteredResults = results.filter((r) => {
+    if (reviewFilter === "correct") return r.correct;
+    if (reviewFilter === "incorrect") return !r.correct;
+    return true;
+  });
   const visibleQuestions = subjectQuestions.filter(
     (q) =>
       (filterTopic === "all" || q.topicId === filterTopic) &&
@@ -623,7 +629,7 @@ export default function App() {
       )}
 
       {view === "home" && (
-        <section className="page" >
+        <section className="page">
           <p className="eyebrow">DAILY PRACTICE</p>
           <h1>Choose your sprint.</h1>
           <p className="muted">
@@ -1108,8 +1114,26 @@ export default function App() {
             Retart sprint
           </button>
           <div className="panel results-list">
-            <h2>Attempt review</h2>
-            {results.map((r, i) => (
+            <div className="attempt-review-header">
+              <h2>Attempt review</h2>
+
+              <div className="attempt-filter">
+                {[
+                  { label: "All", value: "all" },
+                  { label: "Correct", value: "correct" },
+                  { label: "Incorrect", value: "incorrect" },
+                ].map((filter) => (
+                  <button
+                    key={filter.value}
+                    className={reviewFilter === filter.value ? "active" : ""}
+                    onClick={() => setReviewFilter(filter.value)}
+                  >
+                    {filter.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            {filteredResults.map((r, i) => (
               <div className="attempt-review-row" key={r.id}>
                 <span
                   className={`attempt-status ${r.correct ? "good" : "bad"}`}
@@ -1120,24 +1144,38 @@ export default function App() {
                   <MathMarkdown content={r.questionSnapshot} />
                 </div>
                 <div className="attempt-answer">
-                  <small>{r.correct ? "Your answer" : "Correct answer"}</small>
-                  <MathMarkdown
-                    content={answerAsMarkdown(
-                      r.correct ? r.yourAnswer : (r.correctAnswer ?? ""),
-                    )}
-                  />
-                </div>
-                <div className="attempt-note">
-                  <small>Note</small>
-                  {r.explanation ? (
-                    <MathMarkdown content={r.explanation} />
-                  ) : (
-                    <span className="muted">—</span>
+                  <small>Your answer</small>
+                  <MathMarkdown content={answerAsMarkdown(r.yourAnswer)} />
+                  {!r.correct && (
+                    <>
+                      <small>{!r.correct && "Correct answer"}</small>
+                      <MathMarkdown
+                        content={answerAsMarkdown(
+                          !r.correct && r.correctAnswer,
+                        )}
+                      />
+                    </>
                   )}
                 </div>
+                {r.explanation && (
+                  <div className="attempt-note">
+                    <small>Note</small>
+                    {r.explanation ? (
+                      <MathMarkdown content={r.explanation} />
+                    ) : (
+                      <span className="muted">—</span>
+                    )}
+                  </div>
+                )}
                 <span className="attempt-time">{formatTime(r.timeMs)}</span>
               </div>
             ))}
+            {filteredResults.length === 0 && (
+              <p className="muted attempt-empty">
+                No {reviewFilter === "correct" ? "correct" : "incorrect"}{" "}
+                attempts found.
+              </p>
+            )}
           </div>
           <button className="primary" onClick={() => setView("subject")}>
             Back to subject

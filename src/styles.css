@@ -1490,3 +1490,71 @@ button {
     scroll-margin-top: 12px;
   }
 }
+
+/* Attempt Review Filter */
+
+.attempt-review-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.attempt-review-header h2 {
+  margin: 0;
+}
+
+.attempt-filter {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px;
+  background: #f1f4f0;
+  border-radius: 9px;
+}
+
+.attempt-filter button {
+  border: 0;
+  border-radius: 7px;
+  padding: 8px 12px;
+  background: transparent;
+  color: #718075;
+  font-size: 11px;
+  font-weight: 750;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+
+.attempt-filter button.active {
+  background: white;
+  color: #16764b;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 8%);
+}
+
+.attempt-filter button:hover:not(.active) {
+  color: #16764b;
+}
+
+.attempt-empty {
+  padding: 20px 0;
+  text-align: center;
+}
+
+/* Mobile responsiveness */
+
+@media (max-width: 560px) {
+  .attempt-review-header {
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .attempt-filter {
+    width: 100%;
+  }
+
+  .attempt-filter button {
+    flex: 1;
+    padding: 9px 6px;
+  }
+}
