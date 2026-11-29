@@ -11,7 +11,8 @@ const q = (id, subjectId, topicId, type, question, answer, extra = {}) => ({
   options: extra.options || [],
   answer: typeof answer === "object" ? answer : { type: type === "numeric" ? "numeric" : "text", value: answer },
   explanation: extra.explanation || "",
-  difficulty: extra.difficulty || "easy", enabled: true, createdAt: now, updatedAt: now
+  difficulty: extra.difficulty || "easy",
+  difficultyMode: extra.difficultyMode || "auto", enabled: true, createdAt: now, updatedAt: now
 });
 
 const subjects = [
@@ -68,9 +69,9 @@ letters.forEach((letter, index) => {
     }
   ));
   if (index < 25) questions.push(q("alpha-next-" + letter, "alphabet", "alpha-next", "text",
-    `Which letter comes after **${letter}**?`, letters[index + 1]));
+    `Which letter comes AFTER **${letter}**?`, letters[index + 1]));
   if (index > 0) questions.push(q("alpha-previous-" + letter, "alphabet", "alpha-previous", "text",
-    `Which letter comes before **${letter}**?`, letters[index - 1]));
+    `Which letter comes BEFORE **${letter}**?`, letters[index - 1]));
   const pairNotes = {
     A: "A-Z",
     Z: "A-Z",

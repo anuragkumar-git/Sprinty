@@ -98,6 +98,7 @@ export default function App() {
   const questionPanelRef = useRef(null);
   const sprintSetupRef = useRef(null);
   const pageContentRef = useRef(null);
+  const activeSessionIdRef = useRef(null);
 
   async function refresh() {
     const [s, t, q, a, se] = await Promise.all([
@@ -343,6 +344,7 @@ export default function App() {
       setNotice("No enabled questions match this sprint configuration.");
       return;
     }
+    activeSessionIdRef.current = uid();
     setQueue(selected);
     setIndex(0);
     setAnswer("");
@@ -379,7 +381,7 @@ export default function App() {
       subjectId,
       topicId: q.topicId,
       questionId: q.id,
-      sessionId: null,
+      sessionId: activeSessionIdRef.current,
       questionSnapshot: q.question?.content || "",
       questionType: q.type,
       yourAnswer: String(raw).trim(),
@@ -405,33 +407,87 @@ export default function App() {
       setAnswer("");
       setFeedback(null);
       setQuestionStartedAt(performance.now());
-    } else {
-      const completedAt = stamp();
-      const finalResults =
-        feedback && !results.some((r) => r.id === feedback.id)
-          ? [...results, feedback]
-          : results;
-
-      setResults(finalResults);
-      const correct = finalResults.filter((r) => r.correct).length;
-      const session = {
-        id: uid(),
-        subjectId,
-        topicId: topicId || null,
-        startedAt: stamp() - (performance.now() - startedAt),
-        completedAt,
-        questionCount: queue.length,
-        correctCount: correct,
-        accuracy: Math.round((correct / queue.length) * 100),
-        totalTimeMs: performance.now() - startedAt,
-        averageTimeMs:
-          finalResults.reduce((sum, r) => sum + r.timeMs, 0) /
-          Math.max(1, finalResults.length),
-      };
-      await db.sessions.add(session);
-      setView("results");
-      await refresh();
+      return;
     }
+
+    const completedAt = stamp();
+
+    const finalResults =
+      feedback && !results.some((r) => r.id === feedback.id)
+        ? [...results, feedback]
+        : results;
+
+    setResults(finalResults);
+
+    const correct = finalResults.filter((r) => r.correct).length;
+    const sessionId = activeSessionIdRef.current || uid();
+
+    const session = {
+      id: sessionId,
+      subjectId,
+      topicId: topicId || null,
+      startedAt: stamp() - (performance.now() - startedAt),
+      completedAt,
+      questionCount: queue.length,
+      correctCount: correct,
+      accuracy: Math.round((correct / queue.length) * 100),
+      totalTimeMs: performance.now() - startedAt,
+      averageTimeMs:
+        finalResults.reduce((sum, r) => sum + r.timeMs, 0) /
+        Math.max(1, finalResults.length),
+    };
+
+    // Read the database rather than relying on React state, which
+    // may not yet reflect the most recently saved attempt.
+    const [allAttempts, previousSessions, allQuestions] = await Promise.all([
+      db.attempts.toArray(),
+      db.sessions.toArray(),
+      db.questions.toArray(),
+    ]);
+
+    // Only attempts linked to an already completed session are
+    // eligible historical data. This excludes abandoned sprints.
+    const completedSessionIds = new Set(
+      previousSessions.map((item) => item.id),
+    );
+
+    const historicalAttempts = allAttempts.filter(
+      (attempt) =>
+        attempt.sessionId && completedSessionIds.has(attempt.sessionId),
+    );
+
+    const { evaluatedAttempts, questionUpdates } = evaluateSprintDifficulty({
+      historicalAttempts,
+      currentAttempts: finalResults,
+      questions: allQuestions,
+    });
+
+    // Save the completed session, evaluated attempts, and any
+    // automatic difficulty changes as one database transaction.
+    await db.transaction(
+      "rw",
+      db.sessions,
+      db.attempts,
+      db.questions,
+      async () => {
+        await db.sessions.add(session);
+
+        if (evaluatedAttempts.length) {
+          await db.attempts.bulkPut(evaluatedAttempts);
+        }
+
+        for (const update of questionUpdates) {
+          await db.questions.update(update.id, {
+            ...update,
+          });
+        }
+      },
+    );
+
+    activeSessionIdRef.current = null;
+
+    setView("results");
+    await refresh();
   }
   // Auto-advance countdown
   useEffect(() => {
@@ -1450,10 +1506,11 @@ function QuestionList({ questions, topics, onEdit, onDelete, onToggle }) {
                 <MathMarkdown content={q.question?.content || ""} />
               </b>
               <small>
+                {q.enabled === false ? "Disabled" : "Enabled"} ·{" "}
                 {topics.find((t) => t.id === q.topicId)?.name ||
                   "Unknown topic"}{" "}
                 · {q.type} · {q.difficulty || "easy"} ·{" "}
-                {q.enabled === false ? "Disabled" : "Enabled"}
+                {q.difficultyMode === "auto" ? "Automatic" : "Manual"}
               </small>
             </div>
             <div className="item-actions">
@@ -1584,6 +1641,9 @@ function QuestionModal({ initial, topics, onClose, onSave }) {
   );
   const [explanation, setExplanation] = useState(initial?.explanation || "");
   const [difficulty, setDifficulty] = useState(initial?.difficulty || "easy");
+  const [difficultyMode, setDifficultyMode] = useState(
+    initial?.difficultyMode || "manual",
+  );
   const [format, setFormat] = useState(initial?.question?.format || "markdown");
   return (
     <Modal
@@ -1629,6 +1689,7 @@ function QuestionModal({ initial, topics, onClose, onSave }) {
             },
             explanation,
             difficulty,
+            difficultyMode,
             enabled: initial?.enabled ?? true,
           });
         }}
@@ -1712,12 +1773,29 @@ function QuestionModal({ initial, topics, onClose, onSave }) {
           Difficulty
           <select
             value={difficulty}
-            onChange={(e) => setDifficulty(e.target.value)}
+            onChange={(e) => {
+              setDifficulty(e.target.value);
+              setDifficultyMode("manual");
+            }}
           >
             <option>easy</option>
             <option>medium</option>
             <option>hard</option>
           </select>
+        </label>
+        <label>
+          Difficulty control
+          <select
+            value={difficultyMode}
+            onChange={(e) => setDifficultyMode(e.target.value)}
+          >
+            <option value="manual">Manual</option>
+            <option value="auto">Automatic</option>
+          </select>
+          <small className="field-hint">
+            Automatic mode adjusts this question's difficulty using your
+            completed sprint performance. Manual mode keeps the selected level.
+          </small>
         </label>
         <div className="editor-preview">
           <small>PREVIEW</small>
