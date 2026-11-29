@@ -353,6 +353,22 @@ export default function App() {
     setView("sprint");
   }
 
+  // Protect active sprints from accidental navigation
+  function navigateTo(nextView) {
+    if (view === "sprint" && nextView !== "sprint") {
+      const shouldLeave = window.confirm(
+        "You have an unfinished sprint.\n\n" +
+          "If you leave now, this sprint will not be recorded as completed. " +
+          "Answers already submitted will remain in your attempt history.\n\n" +
+          "Do you want to leave anyway?",
+      );
+
+      if (!shouldLeave) return;
+    }
+
+    setView(nextView);
+  }
+
   async function submitAnswer(raw = answer) {
     if (feedback || !queue[index] || !String(raw).trim()) return;
     const q = queue[index];
@@ -608,18 +624,20 @@ export default function App() {
   return (
     <main className="app-shell">
       <header className="topbar">
-        <button className="brand" onClick={() => setView("home")}>
+        <button className="brand" onClick={() => navigateTo("home")}>
           <span className="brand-mark">S</span>
           <span>
             Sprinty<small>Practice smarter</small>
           </span>
         </button>
         <nav>
-          <button onClick={() => setView("home")}>Subjects</button>
-          <button onClick={() => setView("manager")}>Question Manager</button>
-          <button onClick={() => setView("analytics")}>History</button>
-          <button onClick={() => setView("backup")}>Data & Backup</button>
-          <button onClick={() => setView("settings")}>Settings</button>
+          <button onClick={() => navigateTo("home")}>Subjects</button>
+          <button onClick={() => navigateTo("manager")}>
+            Question Manager
+          </button>
+          <button onClick={() => navigateTo("analytics")}>History</button>
+          <button onClick={() => navigateTo("backup")}>Data & Backup</button>
+          <button onClick={() => navigateTo("settings")}>Settings</button>
         </nav>
       </header>
       {notice && (
@@ -937,17 +955,7 @@ export default function App() {
 
       {view === "sprint" && current && (
         <section className="page sprint-page">
-          <button
-            className="back-link"
-            onClick={() => {
-              if (
-                confirm(
-                  "Leave this sprint? Current round progress will not be saved as a completed sprint.",
-                )
-              )
-                setView("subject");
-            }}
-          >
+          <button className="back-link" onClick={() => navigateTo("subject")}>
             ← Exit sprint
           </button>
           <div className="sprint-meta">
