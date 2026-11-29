@@ -477,6 +477,7 @@ button:disabled {
 .feedback .primary {
   margin-top: 8px;
 }
+.sprint-stat-grid,
 .stat-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -494,7 +495,7 @@ button:disabled {
 }
 .stat strong {
   font-size: 23px;
-  overflow-wrap: anywhere;
+  /* overflow-wrap: anywhere; */
 }
 .results-list,
 .analytics-card,
@@ -515,6 +516,11 @@ button:disabled {
   border-bottom: 1px solid #edf0ec;
   font-size: 12px;
 }
+
+.result-row:last-child {
+  border-bottom: none;
+}
+
 .good {
   color: #16764b;
   font-weight: 750;
@@ -808,32 +814,85 @@ button:disabled {
 .question-panel {
   scroll-margin-top: 18px;
 }
+/* ===== DESKTOP: Everything on a single aligned row ===== */
 .attempt-review-row {
   display: grid;
-  grid-template-columns:
-    90px minmax(180px, 1.5fr) minmax(140px, 1fr) minmax(140px, 1fr)
-    70px;
+  grid-template-columns: 90px minmax(200px, 2fr) minmax(110px, 1fr) minmax(
+      110px,
+      1fr
+    );
+  grid-template-areas:
+    "status question your correct"
+    "time   note     note note";
   align-items: start;
-  gap: 14px;
+  gap: 12px 16px;
   padding: 16px 0;
   border-bottom: 1px solid #edf0ec;
-  font-size: 12px;
 }
+
+.attempt-review-row:last-child {
+  border-bottom: none;
+}
+
+/* Assign explicit grid areas so items never wrap to a 2nd row */
 .attempt-status {
-  font-weight: 800;
+  grid-area: status;
 }
 .attempt-question {
-  min-width: 0;
-  font-weight: 650;
-  line-height: 1.5;
+  grid-area: question;
 }
-.attempt-answer,
+.attempt-question p {
+  margin: 0 0 0 0;
+}
+.attempt-answer {
+  grid-area: your;
+}
+.attempt-correct-answer {
+  grid-area: correct;
+}
+.attempt-answer p,
+.attempt-correct-answer p,
+.attempt-note p {
+  margin-top: 5px;
+  margin-bottom: 0;
+}
 .attempt-note {
-  min-width: 0;
-  overflow-wrap: anywhere;
-  line-height: 1.5;
+  grid-area: note;
+}
+.attempt-time {
+  grid-area: time;
+}
+
+/* Optional: When an answer is Correct (no Correct Answer column needed), 
+   let Note shift left next to Your Answer instead of leaving a blank gap */
+.attempt-review-row.is-correct {
+  grid-template-columns: 90px minmax(200px, 2fr) minmax(110px, 1fr);
+  grid-template-areas:
+    "status question your correct"
+    "time   note     note note";
+}
+
+/* ===== MOBILE: Side-by-side Your Answer & Correct Answer ===== */
+@media (max-width: 768px) {
+  .attempt-review-row,
+  .attempt-review-row.is-correct {
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas:
+      "status   time"
+      "question question"
+      "your     correct"
+      "note     note";
+    gap: 12px 16px;
+  }
+
+  /* When there is no Correct Answer (i.e. status is Correct), 
+     let Your Answer span the full width cleanly */
+  .attempt-review-row.is-correct .attempt-answer {
+    grid-column: 1 / -1;
+  }
 }
 .attempt-answer small,
+.attempt-correct-answer small,
 .attempt-note small {
   display: block;
   margin-bottom: 5px;
@@ -846,12 +905,12 @@ button:disabled {
 .attempt-time {
   color: #69786e;
   white-space: nowrap;
-  text-align: right;
   font-variant-numeric: tabular-nums;
 }
 @media (max-width: 800px) {
   .attempt-review-row {
     grid-template-columns: 80px minmax(0, 1fr) minmax(0, 1fr);
+    gap: 12px 16px;
   }
   .attempt-note {
     grid-column: 2 / 3;
@@ -859,6 +918,7 @@ button:disabled {
   .attempt-time {
     grid-column: 3;
     grid-row: 2;
+    text-align: right;
   }
 }
 @media (max-width: 560px) {
@@ -1375,9 +1435,12 @@ button {
   }
 
   /* Results */
-
-  .stat-grid {
+  .sprint-stat-grid{
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+  .stat-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 9px;
   }
 

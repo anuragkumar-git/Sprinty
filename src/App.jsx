@@ -1086,7 +1086,7 @@ export default function App() {
           <p className="muted">
             {activeSubject?.name} · {queue.length} questions
           </p>
-          <div className="stat-grid">
+          <div className="sprint-stat-grid">
             <Stat
               label="Correct"
               value={`${results.filter((r) => r.correct).length}/${queue.length}`}
@@ -1146,6 +1146,8 @@ export default function App() {
                 <div className="attempt-answer">
                   <small>Your answer</small>
                   <MathMarkdown content={answerAsMarkdown(r.yourAnswer)} />
+                </div>
+                <div className="attempt-correct-answer">
                   {!r.correct && (
                     <>
                       <small>{!r.correct && "Correct answer"}</small>
@@ -1536,6 +1538,7 @@ function TopicModal({ initial, onClose, onSave }) {
             value={name}
             onChange={(e) => setName(e.target.value)}
             maxLength="60"
+            autoFocus
           />
         </label>
         <div className="modal-actions">
