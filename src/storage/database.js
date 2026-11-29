@@ -26,9 +26,11 @@ db.version(2).stores({
 });
 
 export async function seedIfEmpty(seed) {
-  const count = await db.subjects.count();
-  if (count) return;
   await db.transaction("rw", db.subjects, db.topics, db.questions, async () => {
+    // Check inside the transaction so concurrent initialization
+    // calls cannot both decide that the database is empty.
+    const count = await db.subjects.count();
+    if (count > 0) return;
     await db.subjects.bulkAdd(seed.subjects);
     await db.topics.bulkAdd(seed.topics);
     await db.questions.bulkAdd(seed.questions.map(({ collectionId, ...question }) => question));
