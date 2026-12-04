@@ -17,15 +17,15 @@ const q = (id, subjectId, topicId, type, question, answer, extra = {}) => ({
 
 const subjects = [
   subject("alphabet", "Alphabet Sprint", "Positions, sequences, opposite pairs and memory tricks.", "type"),
-  subject("math", "Math Sprint", "Arithmetic, fractions, percentages and geometry.", "sigma")
+  subject("math", "Math Sprint", "Arithmetic, fractions, percentages, trigonometry, and geometry.", "sigma")
 ];
 const topics = [
   ...["position", "next", "previous", "pair"].map((name) => topic("alpha-" + name, "alphabet", ({
     position: "Alphabet positions", next: "Next letter", previous: "Previous letter", pair: "Opposite pairs"
   })[name])),
-  ...["squares", "cubes", "fractions", "percentages", "geometry-2d", "geometry-3d"].map((id) => topic(id, "math", ({
+  ...["squares", "cubes", "fractions", "percentages", "geometry-2d", "geometry-3d", "trigonometry"].map((id) => topic(id, "math", ({
     squares: "Squares", cubes: "Cubes", fractions: "Fractions", percentages: "Percentages",
-    "geometry-2d": "2D Geometry", "geometry-3d": "3D Geometry"
+    "geometry-2d": "2D Geometry", "geometry-3d": "3D Geometry", trigonometry: "Trigonometry"
   })[id]))
 ];
 const questions = [];
@@ -126,49 +126,6 @@ for (const n of numbers) {
 for (let n = 2; n <= 16; n++) {
   questions.push(q("math-cube-" + n, "math", "cubes", "numeric", `What is $${n}^3$?`, { type: "numeric", value: n * n * n, tolerance: 0 }));
 }
-// [
-//   [
-//     "What is $1/2$ as a percentage?",
-//     "50",
-//     "Half means 50%."
-//   ],
-//   [
-//     "What is $1/4$ as a percentage?",
-//     "25",
-//     "One quarter = 25%."
-//   ],
-//   [
-//     "What is $3/4$ as a percentage?",
-//     "75",
-//     "Three quarters = 75%."
-//   ],
-//   [
-//     "What is $1/5$ as a percentage?",
-//     "20",
-//     "One fifth = 20%."
-//   ],
-//   [
-//     "What is $2/5$ as a percentage?",
-//     "40",
-//     "Two fifths = 40%."
-//   ]
-// ].forEach(([question, answer, note], i) =>
-//   questions.push(q(
-//     "math-fraction-" + i,
-//     "math",
-//     "fractions",
-//     "numeric",
-//     question,
-//     {
-//       type: "numeric",
-//       value: Number(answer),
-//       tolerance: 0
-//     },
-//     {
-//       explanation: note
-//     }
-//   ))
-// );
 [
   ["What is $1/2$ as a percentage?", 50],
   ["What is $3/2$ as a percentage?", 150],
@@ -387,78 +344,6 @@ percentageQuestions.forEach((item, i) => {
   }
 });
 
-
-/*
-const geometry = [
-  [
-    "What is the area of a rectangle?",
-    ["$l+w$", "$2(l+w)$", "$l\\times w$", "$l^2$"],
-    "$l\\times w$",
-    "geometry-2d",
-    "Multiply length by breadth. Remember: Area = length × width."
-  ],
-  [
-    "What is the perimeter of a square?",
-    ["$4a$", "$a^2$", "$2a$", "$4a^2$"],
-    "$4a$",
-    "geometry-2d",
-    "A square has four equal sides, so add all four sides."
-  ],
-  [
-    "What is the area of a circle?",
-    ["$2\\pi r$", "$\\pi r^2$", "$\\pi d$", "$4\\pi r^2$"],
-    "$\\pi r^2$",
-    "geometry-2d",
-    "Remember: Area uses radius squared. Circumference uses 2πr."
-  ],
-  [
-    "What is the volume of a cube?",
-    ["$6a^2$", "$4a$", "$a^3$", "$3a^2$"],
-    "$a^3$",
-    "geometry-3d",
-    "Volume of a cube = side × side × side."
-  ],
-  [
-    "What is the volume of a cylinder?",
-    ["$2\\pi rh$", "$\\pi r^2h$", "$\\frac{4}{3}\\pi r^3$", "$\\pi rl$"],
-    "$\\pi r^2h$",
-    "geometry-3d",
-    "Think of a cylinder as a circular base extended through its height."
-  ],
-  [
-    "What is the volume of a sphere?",
-    ["$4\\pi r^2$", "$\\pi r^3$", "$\\frac{4}{3}\\pi r^3$", "$2\\pi r^2$"],
-    "$\\frac{4}{3}\\pi r^3$",
-    "geometry-3d",
-    "Remember the coefficient 4/3 and radius cubed."
-  ]
-];
-
-geometry.forEach(
-  ([question, options, answer, topicId, note], i) =>
-    questions.push(
-      q(
-        "math-geometry-" + i,
-        "math",
-        topicId,
-        "mcq",
-        question,
-        {
-          type: "mcq",
-          value: String(options.indexOf(answer))
-        },
-        {
-          format: "markdown",
-          options: options.map((content, j) => ({
-            id: String(j),
-            content
-          })),
-          explanation: note
-        }
-      )
-    )
-);
-*/
 const geometry = [
   ["What is the perimeter of a square?", ["$4a$", "$a^2$", "$2a$", "$4a^2$"], "$4a$", "geometry-2d"],
   // Area of a square
@@ -625,4 +510,129 @@ geometry.forEach(([question, options, answer, topicId], i) => questions.push(q(
   { format: "markdown", options: options.map((content, j) => ({ id: String(j), content })), explanation: `Correct formula: ${answer}` }
 )));
 
+const trigonometry = [
+  // Basic Ratios (SOH CAH TOA)
+  [
+    "In a right-angled triangle, what is $\\sin \\theta$?",
+    ["$\\frac{\\text{Opposite}}{\\text{Hypotenuse}}$", "$\\frac{\\text{Adjacent}}{\\text{Hypotenuse}}$", "$\\frac{\\text{Opposite}}{\\text{Adjacent}}$", "$\\frac{\\text{Hypotenuse}}{\\text{Opposite}}$"],
+    "$\\frac{\\text{Opposite}}{\\text{Hypotenuse}}$"
+  ],
+  [
+    "In a right-angled triangle, what is $\\cos \\theta$?",
+    ["$\\frac{\\text{Adjacent}}{\\text{Hypotenuse}}$", "$\\frac{\\text{Opposite}}{\\text{Hypotenuse}}$", "$\\frac{\\text{Opposite}}{\\text{Adjacent}}$", "$\\frac{\\text{Hypotenuse}}{\\text{Adjacent}}$"],
+    "$\\frac{\\text{Adjacent}}{\\text{Hypotenuse}}$"
+  ],
+  [
+    "In a right-angled triangle, what is $\\tan \\theta$?",
+    ["$\\frac{\\text{Opposite}}{\\text{Adjacent}}$", "$\\frac{\\text{Adjacent}}{\\text{Opposite}}$", "$\\frac{\\text{Opposite}}{\\text{Hypotenuse}}$", "$\\frac{\\text{Adjacent}}{\\text{Hypotenuse}}$"],
+    "$\\frac{\\text{Opposite}}{\\text{Adjacent}}$"
+  ],
+
+  // Reciprocal & Quotient Identities
+  [
+    "Which ratio is equal to $\\csc \\theta$ (or $\\text{cosec}\\,\\theta$)?",
+    ["$\\frac{1}{\\sin \\theta}$", "$\\frac{1}{\\cos \\theta}$", "$\\frac{1}{\\tan \\theta}$", "$\\frac{\\cos \\theta}{\\sin \\theta}$"],
+    "$\\frac{1}{\\sin \\theta}$"
+  ],
+  [
+    "Which ratio is equal to $\\sec \\theta$?",
+    ["$\\frac{1}{\\cos \\theta}$", "$\\frac{1}{\\sin \\theta}$", "$\\frac{1}{\\cot \\theta}$", "$\\frac{\\sin \\theta}{\\cos \\theta}$"],
+    "$\\frac{1}{\\cos \\theta}$"
+  ],
+  [
+    "What is $\\tan \\theta$ in terms of $\\sin \\theta$ and $\\cos \\theta$?",
+    ["$\\frac{\\sin \\theta}{\\cos \\theta}$", "$\\frac{\\cos \\theta}{\\sin \\theta}$", "$\\sin \\theta \\cdot \\cos \\theta$", "$1 - \\cos \\theta$"],
+    "$\\frac{\\sin \\theta}{\\cos \\theta}$"
+  ],
+  [
+    "What is $\\cot \\theta$ in terms of $\\sin \\theta$ and $\\cos \\theta$?",
+    ["$\\frac{\\cos \\theta}{\\sin \\theta}$", "$\\frac{\\sin \\theta}{\\cos \\theta}$", "$\\frac{1}{\\sin \\theta}$", "$\\frac{1}{\\cos \\theta}$"],
+    "$\\frac{\\cos \\theta}{\\sin \\theta}$"
+  ],
+
+  // Pythagorean Identities
+  [
+    "What is $\\sin^2 \\theta + \\cos^2 \\theta$ equal to?",
+    ["$1$", "$0$", "$-1$", "$2$"],
+    "$1$"
+  ],
+  [
+    "What is $1 + \\tan^2 \\theta$ equal to?",
+    ["$\\sec^2 \\theta$", "$\\csc^2 \\theta$", "$\\cot^2 \\theta$", "$\\sin^2 \\theta$"],
+    "$\\sec^2 \\theta$"
+  ],
+  [
+    "What is $1 + \\cot^2 \\theta$ equal to?",
+    ["$\\csc^2 \\theta$", "$\\sec^2 \\theta$", "$\\tan^2 \\theta$", "$\\cos^2 \\theta$"],
+    "$\\csc^2 \\theta$"
+  ],
+
+  // Complementary Angle Identities
+  [
+    "What is $\\sin(90^\\circ - \\theta)$ equal to?",
+    ["$\\cos \\theta$", "$\\sin \\theta$", "$\\tan \\theta$", "$-\\cos \\theta$"],
+    "$\\cos \\theta$"
+  ],
+  [
+    "What is $\\tan(90^\\circ - \\theta)$ equal to?",
+    ["$\\cot \\theta$", "$\\tan \\theta$", "$\\sec \\theta$", "$\\csc \\theta$"],
+    "$\\cot \\theta$"
+  ],
+  [
+    "What is $\\sec(90^\\circ - \\theta)$ equal to?",
+    ["$\\csc \\theta$", "$\\sec \\theta$", "$\\cos \\theta$", "$\\cot \\theta$"],
+    "$\\csc \\theta$"
+  ],
+
+  // Standard Angle Values
+  [
+    "What is the value of $\\sin 30^\\circ$?",
+    ["$\\frac{1}{2}$", "$\\frac{\\sqrt{3}}{2}$", "$\\frac{1}{\\sqrt{2}}$", "$1$"],
+    "$\\frac{1}{2}$"
+  ],
+  [
+    "What is the value of $\\cos 60^\\circ$?",
+    ["$\\frac{1}{2}$", "$\\frac{\\sqrt{3}}{2}$", "$\\frac{1}{\\sqrt{2}}$", "$0$"],
+    "$\\frac{1}{2}$"
+  ],
+  [
+    "What is the value of $\\tan 45^\\circ$?",
+    ["$1$", "$0$", "$\\sqrt{3}$", "$\\frac{1}{\\sqrt{3}}$"],
+    "$1$"
+  ],
+  [
+    "What is the value of $\\sin 60^\\circ$?",
+    ["$\\frac{\\sqrt{3}}{2}$", "$\\frac{1}{2}$", "$\\frac{1}{\\sqrt{2}}$", "$\\sqrt{3}$"],
+    "$\\frac{\\sqrt{3}}{2}$"
+  ],
+  [
+    "What is the value of $\\tan 60^\\circ$?",
+    ["$\\sqrt{3}$", "$\\frac{1}{\\sqrt{3}}$", "$1$", "$\\frac{\\sqrt{3}}{2}$"],
+    "$\\sqrt{3}$"
+  ],
+  [
+    "What is the value of $\\cos 30^\\circ$?",
+    ["$\\frac{\\sqrt{3}}{2}$", "$\\frac{1}{2}$", "$\\frac{1}{\\sqrt{2}}$", "$0$"],
+    "$\\frac{\\sqrt{3}}{2}$"
+  ],
+  [
+    "What is the value of $\\sin 45^\\circ$?",
+    ["$\\frac{1}{\\sqrt{2}}$", "$\\frac{1}{2}$", "$\\frac{\\sqrt{3}}{2}$", "$1$"],
+    "$\\frac{1}{\\sqrt{2}}$"
+  ]
+];
+
+trigonometry.forEach(([question, options, answer], i) => questions.push(q(
+  "math-trig-" + i,
+  "math",
+  "trigonometry",
+  "mcq",
+  question,
+  { type: "mcq", value: String(options.indexOf(answer)) },
+  {
+    format: "markdown",
+    options: options.map((content, j) => ({ id: String(j), content })),
+    explanation: `Correct formula/value: ${answer}`
+  }
+)));
 export const seedData = { subjects, topics, questions };
