@@ -7,6 +7,7 @@ import { db, seedIfEmpty } from "./storage/database";
 import { seedData } from "./data/seed";
 import { buildQuestionQueue, formatTime } from "./engine/sprintEngine";
 import { validateAnswer } from "./engine/answerValidator";
+import { evaluateSprintDifficulty } from "./engine/difficultyEngine";
 
 const uid = () => crypto.randomUUID();
 const stamp = () => Date.now();
